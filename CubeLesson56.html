@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Cube Lesson - Grades 5–6</title>
+    <link rel="stylesheet" href="LessonStyle.css">
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 24px 16px;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: #0f172a;
+            background:
+                radial-gradient(
+                    circle at top left,
+                    rgba(255, 255, 255, 0.28),
+                    transparent 32%
+                ),
+                linear-gradient(
+                    135deg,
+                    #0f172a 0%,
+                    #166534 48%,
+                    #4ade80 100%
+                );
+        }
+
+        .lesson-page {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 16px;
+            color: white;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .lesson-card {
+            overflow: hidden;
+            background: white;
+            border-radius: 26px;
+            box-shadow:
+                0 20px 55px rgba(15, 23, 42, 0.32);
+        }
+
+        .lesson-header {
+            padding: 30px 24px 22px;
+            text-align: center;
+            background:
+                linear-gradient(
+                    135deg,
+                    #dcfce7,
+                    #4ade80
+                );
+        }
+
+        .lesson-header h1 {
+            margin: 0;
+            font-size: 36px;
+        }
+
+        .lesson-header p {
+            max-width: 650px;
+            margin: 10px auto 0;
+            font-size: 17px;
+            line-height: 1.55;
+        }
+
+        .viewer-area {
+            position: relative;
+            width: 100%;
+            height: 430px;
+            background:
+                linear-gradient(
+                    180deg,
+                    #f0fdf4,
+                    #dcfce7
+                );
+        }
+
+        #cubeViewer {
+            width: 100%;
+            height: 100%;
+        }
+
+        .viewer-hint {
+            position: absolute;
+            left: 50%;
+            bottom: 14px;
+            transform: translateX(-50%);
+            margin: 0;
+            padding: 8px 14px;
+            color: white;
+            background: rgba(15, 23, 42, 0.72);
+            border-radius: 999px;
+            font-size: 14px;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .measurement-label {
+            position: absolute;
+            display: none;
+            padding: 8px 12px;
+            background: white;
+            border: 2px solid #16a34a;
+            border-radius: 12px;
+            color: #166534;
+            font-weight: 700;
+            box-shadow:
+                0 5px 14px rgba(15, 23, 42, 0.18);
+            pointer-events: none;
+        }
+
+        .measurement-label.visible {
+            display: block;
+            animation: labelPop 0.3s ease;
+        }
+
+        .edge-length-label {
+            top: 34%;
+            left: 25px;
+        }
+
+        .face-label {
+            top: 36%;
+            right: 28px;
+        }
+
+        .vertex-label {
+            top: 55px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        @keyframes labelPop {
+            from {
+                opacity: 0;
+                transform: scale(0.85);
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            padding: 20px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .control-button {
+            min-height: 48px;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 14px;
+            color: white;
+            background: #16a34a;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #15803d;
+            transition:
+                transform 0.15s ease,
+                box-shadow 0.15s ease;
+        }
+
+        .control-button.secondary {
+            color: #78350f;
+            background: #fbbf24;
+            box-shadow: 0 5px 0 #d97706;
+        }
+
+        .control-button:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #15803d;
+        }
+
+        .control-button.reading {
+            animation: readPulse 0.85s ease-in-out infinite;
+        }
+
+        @keyframes readPulse {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.06);
+            }
+        }
+
+        .lesson-content {
+            padding: 28px 24px 32px;
+        }
+
+        .facts-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .fact-card {
+            padding: 20px;
+            background: #f0fdf4;
+            border: 2px solid #bbf7d0;
+            border-radius: 18px;
+            text-align: center;
+        }
+
+        .fact-card h3 {
+            margin: 0 0 8px;
+            color: #15803d;
+        }
+
+        .fact-card p {
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .formula {
+            display: block;
+            margin-top: 10px;
+            color: #0f172a;
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .lesson-section {
+            margin-top: 20px;
+            padding: 22px;
+            background: #f8fafc;
+            border-radius: 18px;
+        }
+
+        .lesson-section h2 {
+            margin: 0 0 10px;
+            color: #15803d;
+        }
+
+        .lesson-section p {
+            margin: 0;
+            font-size: 16px;
+            line-height: 1.65;
+        }
+
+        .examples {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .example-chip {
+            padding: 9px 13px;
+            background: #dcfce7;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        .challenge {
+            margin-top: 26px;
+            padding: 24px;
+            background:
+                linear-gradient(
+                    135deg,
+                    #ecfccb,
+                    #dcfce7
+                );
+            border-radius: 20px;
+        }
+
+        .challenge h2 {
+            margin-top: 0;
+        }
+
+        .challenge-question {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid #bbf7d0;
+        }
+
+        .challenge-question:first-of-type {
+            margin-top: 0;
+            padding-top: 0;
+            border-top: none;
+        }
+
+        .answer-button {
+            width: 100%;
+            margin-top: 10px;
+            padding: 13px;
+            border: 2px solid #bbf7d0;
+            border-radius: 14px;
+            background: white;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .answer-button.correct {
+            color: #166534;
+            background: #dcfce7;
+            border-color: #22c55e;
+        }
+
+        .answer-button.incorrect {
+            color: #991b1b;
+            background: #fee2e2;
+            border-color: #ef4444;
+        }
+
+        .feedback {
+            min-height: 24px;
+            margin-bottom: 0;
+            font-weight: 700;
+        }
+
+        .lesson-complete {
+            display: none;
+            margin-top: 24px;
+            padding: 22px;
+            text-align: center;
+            background: #dcfce7;
+            border: 2px solid #22c55e;
+            border-radius: 18px;
+        }
+
+        .lesson-complete.visible {
+            display: block;
+            animation: completePop 0.4s ease;
+        }
+
+        @keyframes completePop {
+            from {
+                opacity: 0;
+                transform: scale(0.92);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .continue-button {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 12px 18px;
+            color: white;
+            background: #16a34a;
+            border-radius: 14px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 12px;
+            }
+
+            .lesson-header h1 {
+                font-size: 30px;
+            }
+
+            .viewer-area {
+                height: 350px;
+            }
+
+            .facts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .edge-length-label {
+                left: 10px;
+            }
+
+            .face-label {
+                right: 10px;
+            }
+
+            .control-button {
+                flex: 1 1 145px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="lesson-page">
+
+        <a class="back-link" href="Grade56.html">
+            ← Back to Shapes
+        </a>
+
+        <article class="lesson-card">
+
+            <header class="lesson-header">
+                <h1>Explore the Cube</h1>
+
+                <p>
+                    Rotate the cube and learn how its edge length
+                    can be used to calculate surface area and volume.
+                </p>
+            </header>
+
+            <section class="viewer-area">
+
+                <div id="cubeViewer"></div>
+
+                <span
+                    id="edgeLengthLabel"
+                    class="measurement-label edge-length-label"
+                >
+                    Edge Length: s
+                </span>
+
+                <span
+                    id="faceLabel"
+                    class="measurement-label face-label"
+                >
+                    Square Face
+                </span>
+
+                <span
+                    id="vertexLabel"
+                    class="measurement-label vertex-label"
+                >
+                    Vertex
+                </span>
+
+                <p class="viewer-hint">
+                    Drag to rotate • Pinch or scroll to zoom
+                </p>
+
+            </section>
+
+            <div class="controls">
+
+                <button
+                    id="spinButton"
+                    class="control-button"
+                    type="button"
+                >
+                    ▶️ Auto Spin
+                </button>
+
+                <button
+                    id="readButton"
+                    class="control-button secondary"
+                    type="button"
+                >
+                    🔊 Read Lesson
+                </button>
+
+            </div>
+
+            <div class="lesson-content">
+
+                <section class="facts-grid">
+
+                    <div class="fact-card">
+                        <h3>Properties</h3>
+
+                        <p>
+                            A cube has 6 square faces,
+                            12 edges, and 8 vertices.
+                        </p>
+                    </div>
+
+                    <div class="fact-card">
+                        <h3>Edge Length</h3>
+
+                        <p>
+                            Every edge of a cube has the same length.
+                            We can represent that length using the letter s.
+                        </p>
+                    </div>
+
+                    <div class="fact-card">
+                        <h3>Surface Area</h3>
+
+                        <p>
+                            The total area of all six square faces.
+                        </p>
+
+                        <span class="formula">
+                            SA = 6 * s²
+                        </span>
+                    </div>
+
+                    <div class="fact-card">
+                        <h3>Volume</h3>
+
+                        <p>
+                            The amount of three-dimensional space
+                            inside the cube.
+                        </p>
+
+                        <span class="formula">
+                            V = s³ <h6></h6>
+                        </span>
+                    </div>
+
+                </section>
+
+                <section class="lesson-section">
+
+                    <h2>What is a cube?</h2>
+
+                    <p>
+                        A cube is a three-dimensional shape with six
+                        equal square faces. Every edge has the same
+                        length. A cube has twelve edges and eight vertices.
+                    </p>
+
+                </section>
+
+                <section class="lesson-section">
+
+                    <h2>How do we calculate surface area?</h2>
+
+                    <p>
+                        Each face of a cube is a square. The area of one
+                        face is s × s, or s². Because a cube has six faces,
+                        its total surface area is 6s².
+                    </p>
+
+                </section>
+
+                <section class="lesson-section">
+
+                    <h2>How do we calculate volume?</h2>
+
+                    <p>
+                        To find the volume of a cube, multiply its length,
+                        width, and height. Since all three measurements are
+                        equal, the formula is s × s × s, or s³.
+                    </p>
+
+                </section>
+
+                <section class="lesson-section">
+
+                    <h2>Where are cubes used?</h2>
+
+                    <p>
+                        Cube-shaped objects appear in games,
+                        storage, building, and mathematics. Think of a pair of dice or a box!
+                    </p>
+
+                </section>
+
+                <section class="challenge">
+
+                    <h2>Quick Challenge</h2>
+
+                    <div
+                        class="challenge-question"
+                        data-question="1"
+                    >
+                        <p>
+                            <strong>
+                                1. Which formula calculates
+                                the volume of a cube?
+                            </strong>
+                        </p>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            6s²
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="true"
+                            type="button"
+                        >
+                            s³
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            4s
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            s + s + s
+                        </button>
+
+                        <p
+                            class="feedback"
+                            aria-live="polite"
+                        ></p>
+                    </div>
+
+                    <div
+                        class="challenge-question"
+                        data-question="2"
+                    >
+                        <p>
+                            <strong>
+                                2. A cube has an edge length of 4 units.
+                                What is its volume?
+                            </strong>
+                        </p>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            16 cubic units
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            24 cubic units
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="true"
+                            type="button"
+                        >
+                            64 cubic units
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            96 cubic units
+                        </button>
+
+                        <p
+                            class="feedback"
+                            aria-live="polite"
+                        ></p>
+                    </div>
+
+                    <div
+                        class="challenge-question"
+                        data-question="3"
+                    >
+                        <p>
+                            <strong>
+                                3. What happens to the volume when
+                                the edge length of a cube doubles?
+                            </strong>
+                        </p>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            The volume doubles
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            The volume becomes four times larger
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="true"
+                            type="button"
+                        >
+                            The volume becomes eight times larger
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            The volume stays the same
+                        </button>
+
+                        <p
+                            class="feedback"
+                            aria-live="polite"
+                        ></p>
+                    </div>
+
+                </section>
+
+                <section
+                    id="lessonComplete"
+                    class="lesson-complete"
+                >
+                    <h2>🏆 Excellent work!</h2>
+
+                    <p>
+                        You completed the cube lesson!
+                    </p>
+
+                    <a
+                        class="continue-button"
+                        href="Grade56.html"
+                    >
+                        Continue
+                    </a>
+                </section>
+
+            </div>
+        </article>
+    </main>
+
+    <script type="module">
+
+        import * as THREE from 'three';
+
+        import {
+            OrbitControls
+        } from 'three/addons/controls/OrbitControls.js';
+
+        const viewer =
+            document.getElementById('cubeViewer');
+
+        const scene =
+            new THREE.Scene();
+
+        const camera =
+            new THREE.PerspectiveCamera(
+                45,
+                viewer.clientWidth / viewer.clientHeight,
+                0.1,
+                100
+            );
+
+        camera.position.set(3.4, 2.7, 4.8);
+
+        const renderer =
+            new THREE.WebGLRenderer({
+                antialias: true,
+                alpha: true
+            });
+
+        renderer.setPixelRatio(
+            Math.min(window.devicePixelRatio, 2)
+        );
+
+        renderer.setSize(
+            viewer.clientWidth,
+            viewer.clientHeight
+        );
+
+        viewer.appendChild(
+            renderer.domElement
+        );
+
+        const controls =
+            new OrbitControls(
+                camera,
+                renderer.domElement
+            );
+
+        controls.enableDamping = true;
+        controls.enablePan = false;
+        controls.minDistance = 3;
+        controls.maxDistance = 7;
+
+        const cubeGeometry =
+            new THREE.BoxGeometry(
+                2.4,
+                2.4,
+                2.4
+            );
+
+        const cubeMaterial =
+            new THREE.MeshStandardMaterial({
+                color: 0x16a34a,
+                roughness: 0.34,
+                metalness: 0.06
+            });
+
+        const cube =
+            new THREE.Mesh(
+                cubeGeometry,
+                cubeMaterial
+            );
+
+        cube.rotation.x = 0.25;
+        cube.rotation.y = 0.55;
+
+        scene.add(cube);
+
+        const edgeGeometry =
+            new THREE.EdgesGeometry(
+                cubeGeometry
+            );
+
+        const edgeMaterial =
+            new THREE.LineBasicMaterial({
+                color: 0x14532d
+            });
+
+        const cubeEdges =
+            new THREE.LineSegments(
+                edgeGeometry,
+                edgeMaterial
+            );
+
+        cube.add(cubeEdges);
+
+        const floorGeometry =
+            new THREE.CircleGeometry(
+                1.9,
+                48
+            );
+
+        const floorMaterial =
+            new THREE.MeshBasicMaterial({
+                color: 0xbbf7d0,
+                transparent: true,
+                opacity: 0.4
+            });
+
+        const floor =
+            new THREE.Mesh(
+                floorGeometry,
+                floorMaterial
+            );
+
+        floor.rotation.x =
+            -Math.PI / 2;
+
+        floor.position.y =
+            -1.38;
+
+        scene.add(floor);
+
+        const ambientLight =
+            new THREE.AmbientLight(
+                0xffffff,
+                1.8
+            );
+
+        scene.add(ambientLight);
+
+        const mainLight =
+            new THREE.DirectionalLight(
+                0xffffff,
+                3
+            );
+
+        mainLight.position.set(
+            4,
+            5,
+            5
+        );
+
+        scene.add(mainLight);
+
+        const sideLight =
+            new THREE.DirectionalLight(
+                0x86efac,
+                1.5
+            );
+
+        sideLight.position.set(
+            -4,
+            2,
+            3
+        );
+
+        scene.add(sideLight);
+
+        let autoSpin = false;
+
+
+        const spinButton =
+            document.getElementById(
+                'spinButton'
+            );
+
+        const readButton =
+            document.getElementById(
+                'readButton'
+            );
+
+        const lessonComplete =
+            document.getElementById(
+                'lessonComplete'
+            );
+
+        const labels = [
+            document.getElementById(
+                'edgeLengthLabel'
+            ),
+
+            document.getElementById(
+                'faceLabel'
+            ),
+
+            document.getElementById(
+                'vertexLabel'
+            )
+        ];
+
+        spinButton.addEventListener(
+            'click',
+            () => {
+                autoSpin = !autoSpin;
+
+                spinButton.textContent =
+                    autoSpin
+                        ? '⏸️ Stop Spin'
+                        : '▶️ Auto Spin';
+            }
+        );
+
+readButton.addEventListener(
+    'click',
+    () => {
+        if (window.speechSynthesis.speaking) {
+            window.speechSynthesis.cancel();
+            readButton.textContent = '🔊 Read Lesson';
+            readButton.classList.remove('reading');
+            return;
+        }
+
+        const lessonText =
+            "Properties: A cube has 6 square faces, 12 edges, and 8 vertices. Edge Length: Every edge of a cube has the same length. We can represent that length using the letter s. Surface Area: The total area of all six square faces. SA = 6 * s². Volume: The amount of three-dimensional space inside the cube. V = s³. What is a cube? A cube is a three-dimensional shape with six equal square faces. Every edge has the same length. A cube has twelve edges and eight vertices. How do we calculate surface area? Each face of a cube is a square. The area of one face is s × s, or s². Because a cube has six faces, its total surface area is 6s². How do we calculate volume? To find the volume of a cube, multiply its length, width, and height. Since all three measurements are equal, the formula is s × s × s, or s³. Where are cubes used? Cube-shaped objects appear in games, storage, building, and mathematics. Think of a pair of dice or a box!";
+
+        const speech =
+            new SpeechSynthesisUtterance(
+                lessonText
+            );
+
+        speech.lang = 'en-US';
+        speech.rate = 0.65;
+        speech.pitch = 1;
+
+        speech.onstart = () => {
+            readButton.textContent =
+                '🔈 Reading...';
+
+            readButton.classList.add(
+                'reading'
+            );
+        };
+
+        const stopReadingAnimation = () => {
+            readButton.textContent =
+                '🔊 Read Lesson';
+
+            readButton.classList.remove(
+                'reading'
+            );
+        };
+
+        speech.onend =
+            stopReadingAnimation;
+
+        speech.onerror =
+            stopReadingAnimation;
+
+        window.speechSynthesis.speak(
+            speech
+        );
+    }
+);
+
+        const completedQuestions =
+            new Set();
+
+        document
+            .querySelectorAll(
+                '.challenge-question'
+            )
+            .forEach(questionBlock => {
+                const questionNumber =
+                    questionBlock.dataset.question;
+
+                const feedback =
+                    questionBlock.querySelector(
+                        '.feedback'
+                    );
+
+                questionBlock
+                    .querySelectorAll(
+                        '.answer-button'
+                    )
+                    .forEach(button => {
+                        button.addEventListener(
+                            'click',
+                            () => {
+                                const isCorrect =
+                                    button.dataset.correct ===
+                                    'true';
+
+                                questionBlock
+                                    .querySelectorAll(
+                                        '.answer-button'
+                                    )
+                                    .forEach(answer => {
+                                        answer.classList.remove(
+                                            'correct',
+                                            'incorrect'
+                                        );
+                                    });
+
+                                button.classList.add(
+                                    isCorrect
+                                        ? 'correct'
+                                        : 'incorrect'
+                                );
+
+                                if (isCorrect) {
+                                    feedback.textContent =
+                                        '✅ Correct!';
+
+                                    completedQuestions.add(
+                                        questionNumber
+                                    );
+                                } else {
+                                    feedback.textContent =
+                                        '❌ Try again.';
+                                }
+
+                                if (
+                                    completedQuestions.size === 3
+                                ) {
+                                    lessonComplete.classList.add(
+                                        'visible'
+                                    );
+
+                                    localStorage.setItem(
+                                        'grade56_cubeLessonCompleted',
+                                        'true'
+                                    );
+                                }
+                            }
+                        );
+                    });
+            });
+
+        function resizeViewer() {
+            const width =
+                viewer.clientWidth;
+
+            const height =
+                viewer.clientHeight;
+
+            camera.aspect =
+                width / height;
+
+            camera.updateProjectionMatrix();
+
+            renderer.setSize(
+                width,
+                height
+            );
+        }
+
+        window.addEventListener(
+            'resize',
+            resizeViewer
+        );
+
+        function animate() {
+            requestAnimationFrame(
+                animate
+            );
+
+            if (autoSpin) {
+                cube.rotation.y += 0.012;
+            }
+
+            controls.update();
+
+            renderer.render(
+                scene,
+                camera
+            );
+        }
+
+        animate();
+
+    </script>
+</body>
+</html>

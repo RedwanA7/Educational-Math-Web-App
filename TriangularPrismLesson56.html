@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Triangular Prism Lesson - Grades 5–6</title>
+    <link rel="stylesheet" href="LessonStyle.css">
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 24px 16px;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: #0f172a;
+            background:
+                radial-gradient(
+                    circle at top left,
+                    rgba(255, 255, 255, 0.28),
+                    transparent 32%
+                ),
+                linear-gradient(
+                    135deg,
+                    #0f172a 0%,
+                    #a16207 48%,
+                    #facc15 100%
+                );
+        }
+
+        .lesson-page {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 16px;
+            color: white;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .lesson-card {
+            overflow: hidden;
+            background: white;
+            border-radius: 26px;
+            box-shadow: 0 20px 55px rgba(15, 23, 42, 0.32);
+        }
+
+        .lesson-header {
+            padding: 30px 24px 22px;
+            text-align: center;
+            background:
+                linear-gradient(
+                    135deg,
+                    #fef9c3,
+                    #facc15
+                );
+        }
+
+        .lesson-header h1 {
+            margin: 0;
+            font-size: 36px;
+        }
+
+        .lesson-header p {
+            max-width: 650px;
+            margin: 10px auto 0;
+            font-size: 17px;
+            line-height: 1.55;
+        }
+
+        .viewer-area {
+            position: relative;
+            width: 100%;
+            height: 430px;
+            background:
+                linear-gradient(
+                    180deg,
+                    #fefce8,
+                    #fef9c3
+                );
+        }
+
+        #prismViewer {
+            width: 100%;
+            height: 100%;
+        }
+
+        .viewer-hint {
+            position: absolute;
+            left: 50%;
+            bottom: 14px;
+            transform: translateX(-50%);
+            width: max-content;
+            max-width: 92%;
+            margin: 0;
+            padding: 8px 14px;
+            color: white;
+            background: rgba(15, 23, 42, 0.72);
+            border-radius: 999px;
+            font-size: 14px;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .measurement-label {
+            position: absolute;
+            display: none;
+            padding: 8px 12px;
+            background: white;
+            border: 2px solid #ca8a04;
+            border-radius: 12px;
+            color: #854d0e;
+            font-weight: 700;
+            box-shadow: 0 5px 14px rgba(15, 23, 42, 0.18);
+            pointer-events: none;
+        }
+
+        .measurement-label.visible {
+            display: block;
+            animation: labelPop 0.3s ease;
+        }
+
+        .base-label {
+            top: 48px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .triangle-height-label {
+            top: 43%;
+            left: 22px;
+        }
+
+        .prism-length-label {
+            top: 42%;
+            right: 22px;
+        }
+
+        @keyframes labelPop {
+            from {
+                opacity: 0;
+                transform: scale(0.85);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            padding: 20px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .control-button {
+            min-height: 48px;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 14px;
+            color: #422006;
+            background: #facc15;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #ca8a04;
+            transition:
+                transform 0.15s ease,
+                box-shadow 0.15s ease;
+        }
+
+        .control-button.secondary {
+            color: white;
+            background: #2563eb;
+            box-shadow: 0 5px 0 #1e40af;
+        }
+
+        .control-button:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #ca8a04;
+        }
+
+        .control-button.reading {
+            animation: readPulse 0.85s ease-in-out infinite;
+        }
+
+        @keyframes readPulse {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.06);
+            }
+        }
+
+        .lesson-content {
+            padding: 28px 24px 32px;
+        }
+
+        .facts-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .fact-card {
+            padding: 20px;
+            background: #fefce8;
+            border: 2px solid #fef08a;
+            border-radius: 18px;
+            text-align: center;
+        }
+
+        .fact-card h3 {
+            margin: 0 0 8px;
+            color: #a16207;
+        }
+
+        .fact-card p {
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .formula {
+            display: block;
+            margin-top: 10px;
+            color: #0f172a;
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .lesson-section {
+            margin-top: 20px;
+            padding: 22px;
+            background: #f8fafc;
+            border-radius: 18px;
+        }
+
+        .lesson-section h2 {
+            margin: 0 0 10px;
+            color: #a16207;
+        }
+
+        .lesson-section p {
+            margin: 0;
+            font-size: 16px;
+            line-height: 1.65;
+        }
+
+        .examples {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .example-chip {
+            padding: 9px 13px;
+            background: #fef9c3;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        .challenge {
+            margin-top: 26px;
+            padding: 24px;
+            background:
+                linear-gradient(
+                    135deg,
+                    #fef3c7,
+                    #fef9c3
+                );
+            border-radius: 20px;
+        }
+
+        .challenge h2 {
+            margin-top: 0;
+        }
+
+        .challenge-question {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid #fde68a;
+        }
+
+        .challenge-question:first-of-type {
+            margin-top: 0;
+            padding-top: 0;
+            border-top: none;
+        }
+
+        .answer-button {
+            width: 100%;
+            margin-top: 10px;
+            padding: 13px;
+            border: 2px solid #fde68a;
+            border-radius: 14px;
+            background: white;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .answer-button.correct {
+            color: #166534;
+            background: #dcfce7;
+            border-color: #22c55e;
+        }
+
+        .answer-button.incorrect {
+            color: #991b1b;
+            background: #fee2e2;
+            border-color: #ef4444;
+        }
+
+        .feedback {
+            min-height: 24px;
+            margin-bottom: 0;
+            font-weight: 700;
+        }
+
+        .lesson-complete {
+            display: none;
+            margin-top: 24px;
+            padding: 22px;
+            text-align: center;
+            background: #dcfce7;
+            border: 2px solid #22c55e;
+            border-radius: 18px;
+        }
+
+        .lesson-complete.visible {
+            display: block;
+            animation: completePop 0.4s ease;
+        }
+
+        @keyframes completePop {
+            from {
+                opacity: 0;
+                transform: scale(0.92);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .continue-button {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 12px 18px;
+            color: white;
+            background: #ca8a04;
+            border-radius: 14px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 12px;
+            }
+
+            .lesson-header h1 {
+                font-size: 29px;
+            }
+
+            .viewer-area {
+                height: 350px;
+            }
+
+            .facts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .triangle-height-label {
+                left: 8px;
+            }
+
+            .prism-length-label {
+                right: 8px;
+            }
+
+            .control-button {
+                flex: 1 1 145px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="lesson-page">
+
+        <a class="back-link" href="Grade56.html">
+            ← Back to Shapes
+        </a>
+
+        <article class="lesson-card">
+
+            <header class="lesson-header">
+                <h1>Explore the Triangular Prism</h1>
+
+                <p>
+                    Rotate the prism and learn all about its properties!
+                </p>
+            </header>
+
+            <section class="viewer-area">
+
+                <div id="prismViewer"></div>
+
+                <span
+                    id="baseLabel"
+                    class="measurement-label base-label"
+                >
+                    Triangle Base: b
+                </span>
+
+                <span
+                    id="triangleHeightLabel"
+                    class="measurement-label triangle-height-label"
+                >
+                    Triangle Height: h
+                </span>
+
+                <span
+                    id="prismLengthLabel"
+                    class="measurement-label prism-length-label"
+                >
+                    Prism Length: L
+                </span>
+
+                <p class="viewer-hint">
+                    Drag to rotate • Pinch or scroll to zoom
+                </p>
+
+            </section>
+
+            <div class="controls">
+
+                <button
+                    id="spinButton"
+                    class="control-button"
+                    type="button"
+                >
+                    ▶️ Auto Spin
+                </button>
+
+                <button
+                    id="readButton"
+                    class="control-button secondary"
+                    type="button"
+                >
+                    🔊 Read Lesson
+                </button>
+
+            </div>
+
+            <div class="lesson-content">
+
+                <section class="facts-grid">
+
+                    <div class="fact-card">
+                        <h3>Properties</h3>
+
+                        <p>
+                            A triangular prism has 5 faces,
+                            9 edges, and 6 vertices.
+                        </p>
+                    </div>
+
+                    <div class="fact-card">
+                        <h3>Triangle Base Area</h3>
+
+                        <p>
+                            The triangular base is one of the ends of
+                            the prism, and its area is part of the total
+                            shape.
+                        </p>
+                    </div>
+
+                    <div class="fact-card">
+                        <h3>Volume</h3>
+
+                        <p>
+                            Volume tells us how much space is inside
+                            the triangular prism.
+                        </p>
+                    </div>
+
+                    <div class="fact-card">
+                        <h3>Surface Area</h3>
+
+                        <p>
+                            Surface area is the total area covering the
+                            outside of the prism.
+                        </p>
+                    </div>
+
+                </section>
+
+                <section class="lesson-section">
+
+                    <h2>What is a triangular prism?</h2>
+
+                    <p>
+                        A triangular prism is a three-dimensional
+                        shape with two matching, parallel triangular
+                        bases. Three rectangular faces connect the
+                        two triangles.
+                    </p>
+
+                </section>
+
+                <section class="lesson-section">
+
+                    <h2>How do we calculate volume?</h2>
+
+                    <p>
+                        First, calculate the area of one triangular
+                        base using one-half times the triangle's base
+                        times its height. Then multiply the triangular
+                        area by the length of the prism.
+                    </p>
+
+                </section>
+
+                <section class="lesson-section">
+
+                    <h2>How do we calculate surface area?</h2>
+
+                    <p>
+                        A triangular prism has two triangular bases
+                        and three rectangular faces. Add the area of
+                        both triangles and all three rectangles. 
+                    </p>
+
+                </section>
+
+                <section class="lesson-section">
+
+                    <h2>Where are triangular prisms used?</h2>
+
+                    <p>
+                        Triangular prisms appear in architecture,
+                        packaging, engineering, and everyday objects.
+                    </p>
+
+
+                </section>
+
+<section class="challenge">
+
+    <h2>Quick Challenge</h2>
+
+    <div
+        class="challenge-question"
+        data-question="1"
+    >
+        <p>
+            <strong>
+                1. How many triangle faces does a triangular prism have?
+            </strong>
+        </p>
+
+        <button
+            class="answer-button"
+            data-correct="true"
+            type="button"
+        >
+            2
+        </button>
+
+        <button
+            class="answer-button"
+            data-correct="false"
+            type="button"
+        >
+            1
+        </button>
+
+        <button
+            class="answer-button"
+            data-correct="false"
+            type="button"
+        >
+            3
+        </button>
+
+        <p
+            class="feedback"
+            aria-live="polite"
+        ></p>
+    </div>
+
+
+    <div
+        class="challenge-question"
+        data-question="2"
+    >
+        <p>
+            <strong>
+                2. How many rectangle faces does a triangular prism have?
+            </strong>
+        </p>
+
+        <button
+            class="answer-button"
+            data-correct="false"
+            type="button"
+        >
+            4
+        </button>
+
+        <button
+            class="answer-button"
+            data-correct="false"
+            type="button"
+        >
+            2
+        </button>
+
+        <button
+            class="answer-button"
+            data-correct="true"
+            type="button"
+        >
+            3
+        </button>
+
+        <p
+            class="feedback"
+            aria-live="polite"
+        ></p>
+    </div>
+
+
+    <div
+        class="challenge-question"
+        data-question="3"
+    >
+        <p>
+            <strong>
+                3. How many edges does a triangular prism have?
+            </strong>
+        </p>
+
+        <button
+            class="answer-button"
+            data-correct="false"
+            type="button"
+        >
+            12
+        </button>
+
+        <button
+            class="answer-button"
+            data-correct="true"
+            type="button"
+        >
+            9
+        </button>
+
+        <button
+            class="answer-button"
+            data-correct="false"
+            type="button"
+        >
+            6
+        </button>
+
+        <p
+            class="feedback"
+            aria-live="polite"
+        ></p>
+    </div>
+
+</section>
+                </section>
+
+                <section
+                    id="lessonComplete"
+                    class="lesson-complete"
+                >
+                    <h2>🏆 Excellent work!</h2>
+
+                    <p>
+                        You completed the Triangular
+                        Prism Lesson!
+                    </p>
+
+                    <a
+                        class="continue-button"
+                        href="Grade56.html"
+                    >
+                        Continue
+                    </a>
+                </section>
+
+            </div>
+        </article>
+    </main>
+
+    <script type="module">
+
+        import * as THREE from 'three';
+
+        import {
+            OrbitControls
+        } from 'three/addons/controls/OrbitControls.js';
+
+        const viewer =
+            document.getElementById('prismViewer');
+
+        const scene =
+            new THREE.Scene();
+
+        const camera =
+            new THREE.PerspectiveCamera(
+                45,
+                viewer.clientWidth / viewer.clientHeight,
+                0.1,
+                100
+            );
+
+        camera.position.set(4, 2.8, 5.5);
+
+        const renderer =
+            new THREE.WebGLRenderer({
+                antialias: true,
+                alpha: true
+            });
+
+        renderer.setPixelRatio(
+            Math.min(window.devicePixelRatio, 2)
+        );
+
+        renderer.setSize(
+            viewer.clientWidth,
+            viewer.clientHeight
+        );
+
+        viewer.appendChild(renderer.domElement);
+
+        const controls =
+            new OrbitControls(
+                camera,
+                renderer.domElement
+            );
+
+        controls.enableDamping = true;
+        controls.enablePan = false;
+        controls.minDistance = 3;
+        controls.maxDistance = 8;
+
+        const triangleShape =
+            new THREE.Shape();
+
+        triangleShape.moveTo(-1.25, -1);
+        triangleShape.lineTo(1.25, -1);
+        triangleShape.lineTo(0, 1.2);
+        triangleShape.closePath();
+
+        const prismGeometry =
+            new THREE.ExtrudeGeometry(
+                triangleShape,
+                {
+                    depth: 2.4,
+                    bevelEnabled: false
+                }
+            );
+
+        prismGeometry.center();
+
+        const prismMaterial =
+            new THREE.MeshStandardMaterial({
+                color: 0xeab308,
+                roughness: 0.34,
+                metalness: 0.06
+            });
+
+        const prism =
+            new THREE.Mesh(
+                prismGeometry,
+                prismMaterial
+            );
+
+        prism.rotation.x = 0.18;
+        prism.rotation.y = 0.55;
+
+        scene.add(prism);
+
+        const edgeGeometry =
+            new THREE.EdgesGeometry(
+                prismGeometry
+            );
+
+        const edgeMaterial =
+            new THREE.LineBasicMaterial({
+                color: 0x713f12
+            });
+
+        const prismEdges =
+            new THREE.LineSegments(
+                edgeGeometry,
+                edgeMaterial
+            );
+
+        prism.add(prismEdges);
+
+        const floorGeometry =
+            new THREE.CircleGeometry(
+                2,
+                48
+            );
+
+        const floorMaterial =
+            new THREE.MeshBasicMaterial({
+                color: 0xfef08a,
+                transparent: true,
+                opacity: 0.42
+            });
+
+        const floor =
+            new THREE.Mesh(
+                floorGeometry,
+                floorMaterial
+            );
+
+        floor.rotation.x = -Math.PI / 2;
+        floor.position.y = -1.38;
+
+        scene.add(floor);
+
+        const ambientLight =
+            new THREE.AmbientLight(
+                0xffffff,
+                1.9
+            );
+
+        scene.add(ambientLight);
+
+        const mainLight =
+            new THREE.DirectionalLight(
+                0xffffff,
+                3
+            );
+
+        mainLight.position.set(4, 5, 5);
+        scene.add(mainLight);
+
+        const sideLight =
+            new THREE.DirectionalLight(
+                0xfde047,
+                1.5
+            );
+
+        sideLight.position.set(-4, 2, 3);
+        scene.add(sideLight);
+
+        let autoSpin = false;
+
+
+        const spinButton =
+            document.getElementById(
+                'spinButton'
+            );
+
+        const readButton =
+            document.getElementById(
+                'readButton'
+            );
+
+        const lessonComplete =
+            document.getElementById(
+                'lessonComplete'
+            );
+
+        const labels = [
+            document.getElementById(
+                'baseLabel'
+            ),
+
+            document.getElementById(
+                'triangleHeightLabel'
+            ),
+
+            document.getElementById(
+                'prismLengthLabel'
+            )
+        ];
+
+
+        spinButton.addEventListener(
+            'click',
+            () => {
+                autoSpin = !autoSpin;
+
+                spinButton.textContent =
+                    autoSpin
+                        ? '⏸️ Stop Spin'
+                        : '▶️ Auto Spin';
+            }
+        );
+
+ readButton.addEventListener(
+    'click',
+    () => {
+
+        if (window.speechSynthesis.speaking) {
+
+            window.speechSynthesis.cancel();
+
+            readButton.textContent =
+                '🔊 Read Lesson';
+
+            readButton.classList.remove(
+                'reading'
+            );
+
+            return;
+        }
+
+
+        const lessonText =
+            "Properties: A triangular prism has 5 faces, 9 edges, and 6 vertices. Triangle Base Area: The triangular base is one of the ends of the prism, and its area is part of the total shape. Volume: Volume tells us how much space is inside the triangular prism. Surface Area: Surface area is the total area covering the outside of the prism. What is a triangular prism? A triangular prism is a three-dimensional shape with two matching, parallel triangular bases. Three rectangular faces connect the two triangles. How do we calculate volume? First, calculate the area of one triangular base using one-half times the triangle's base times its height. Then multiply the triangular area by the length of the prism. How do we calculate surface area? A triangular prism has two triangular bases and three rectangular faces. Add the area of both triangles and all three rectangles. Where are triangular prisms used? Triangular prisms appear in architecture, packaging, engineering, and everyday objects.";
+
+
+        const speech =
+            new SpeechSynthesisUtterance(
+                lessonText
+            );
+
+
+        speech.lang =
+            'en-US';
+
+        speech.rate =
+            0.65;
+
+        speech.pitch =
+            1;
+
+
+        speech.onstart =
+            () => {
+
+                readButton.textContent =
+                    '⏹️ Stop Reading';
+
+                readButton.classList.add(
+                    'reading'
+                );
+
+            };
+
+
+        const stopReading =
+            () => {
+
+                readButton.textContent =
+                    '🔊 Read Lesson';
+
+                readButton.classList.remove(
+                    'reading'
+                );
+
+            };
+
+
+        speech.onend =
+            stopReading;
+
+        speech.onerror =
+            stopReading;
+
+
+        window.speechSynthesis.speak(
+            speech
+        );
+
+    }
+);
+
+        const completedQuestions =
+            new Set();
+
+        document
+            .querySelectorAll(
+                '.challenge-question'
+            )
+            .forEach(questionBlock => {
+                const questionNumber =
+                    questionBlock.dataset.question;
+
+                const feedback =
+                    questionBlock.querySelector(
+                        '.feedback'
+                    );
+
+                questionBlock
+                    .querySelectorAll(
+                        '.answer-button'
+                    )
+                    .forEach(button => {
+                        button.addEventListener(
+                            'click',
+                            () => {
+                                const isCorrect =
+                                    button.dataset.correct ===
+                                    'true';
+
+                                questionBlock
+                                    .querySelectorAll(
+                                        '.answer-button'
+                                    )
+                                    .forEach(answer => {
+                                        answer.classList.remove(
+                                            'correct',
+                                            'incorrect'
+                                        );
+                                    });
+
+                                button.classList.add(
+                                    isCorrect
+                                        ? 'correct'
+                                        : 'incorrect'
+                                );
+
+                                if (isCorrect) {
+                                    feedback.textContent =
+                                        '✅ Correct!';
+
+                                    completedQuestions.add(
+                                        questionNumber
+                                    );
+                                } else {
+                                    feedback.textContent =
+                                        '❌ Try again.';
+                                }
+
+                                if (
+                                    completedQuestions.size === 3
+                                ) {
+                                    lessonComplete.classList.add(
+                                        'visible'
+                                    );
+
+                                    localStorage.setItem(
+                                        'grade56_prismLessonCompleted',
+                                        'true'
+                                    );
+                                }
+                            }
+                        );
+                    });
+            });
+
+        function resizeViewer() {
+            const width =
+                viewer.clientWidth;
+
+            const height =
+                viewer.clientHeight;
+
+            camera.aspect =
+                width / height;
+
+            camera.updateProjectionMatrix();
+
+            renderer.setSize(
+                width,
+                height
+            );
+        }
+
+        window.addEventListener(
+            'resize',
+            resizeViewer
+        );
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            if (autoSpin) {
+                prism.rotation.y += 0.012;
+            }
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+    </script>
+</body>
+</html>

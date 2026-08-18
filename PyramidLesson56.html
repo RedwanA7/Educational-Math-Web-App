@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Pyramid Lesson - Grades 5–6</title>
+    <link rel="stylesheet" href="LessonStyle.css">
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 24px 16px;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: #0f172a;
+            background:
+                radial-gradient(
+                    circle at top left,
+                    rgba(255, 255, 255, 0.28),
+                    transparent 32%
+                ),
+                linear-gradient(
+                    135deg,
+                    #0f172a 0%,
+                    #6b21a8 48%,
+                    #c084fc 100%
+                );
+        }
+
+        .lesson-page {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 16px;
+            color: white;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .lesson-card {
+            overflow: hidden;
+            background: white;
+            border-radius: 26px;
+            box-shadow:
+                0 20px 55px rgba(15, 23, 42, 0.32);
+        }
+
+        .lesson-header {
+            padding: 30px 24px 22px;
+            text-align: center;
+            background:
+                linear-gradient(
+                    135deg,
+                    #f3e8ff,
+                    #c084fc
+                );
+        }
+
+        .lesson-header h1 {
+            margin: 0;
+            font-size: 36px;
+        }
+
+        .lesson-header p {
+            max-width: 650px;
+            margin: 10px auto 0;
+            font-size: 17px;
+            line-height: 1.55;
+        }
+
+        .viewer-area {
+            position: relative;
+            width: 100%;
+            height: 430px;
+            background:
+                linear-gradient(
+                    180deg,
+                    #faf5ff,
+                    #f3e8ff
+                );
+        }
+
+        #pyramidViewer {
+            width: 100%;
+            height: 100%;
+        }
+
+        .viewer-hint {
+            position: absolute;
+            left: 50%;
+            bottom: 14px;
+            transform: translateX(-50%);
+            margin: 0;
+            padding: 8px 14px;
+            color: white;
+            background: rgba(15, 23, 42, 0.72);
+            border-radius: 999px;
+            font-size: 14px;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .measurement-label {
+            position: absolute;
+            display: none;
+            padding: 8px 12px;
+            background: white;
+            border: 2px solid #9333ea;
+            border-radius: 12px;
+            color: #6b21a8;
+            font-weight: 700;
+            box-shadow:
+                0 5px 14px rgba(15, 23, 42, 0.18);
+            pointer-events: none;
+        }
+
+        .measurement-label.visible {
+            display: block;
+            animation: labelPop 0.3s ease;
+        }
+
+        .height-label {
+            top: 42%;
+            right: 24px;
+        }
+
+        .base-label {
+            bottom: 58px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .slant-label {
+            top: 34%;
+            left: 25px;
+        }
+
+        .apex-label {
+            top: 48px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        @keyframes labelPop {
+            from {
+                opacity: 0;
+                transform: scale(0.85);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            padding: 20px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .control-button {
+            min-height: 48px;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 14px;
+            color: white;
+            background: #9333ea;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #7e22ce;
+            transition:
+                transform 0.15s ease,
+                box-shadow 0.15s ease;
+        }
+
+        .control-button.secondary {
+            color: #78350f;
+            background: #fbbf24;
+            box-shadow: 0 5px 0 #d97706;
+        }
+
+        .control-button:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #7e22ce;
+        }
+
+        .control-button.reading {
+            animation: readPulse 0.85s ease-in-out infinite;
+        }
+
+        @keyframes readPulse {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.06);
+            }
+        }
+
+        .lesson-content {
+            padding: 28px 24px 32px;
+        }
+
+        .facts-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .fact-card {
+            padding: 20px;
+            background: #faf5ff;
+            border: 2px solid #e9d5ff;
+            border-radius: 18px;
+            text-align: center;
+        }
+
+        .fact-card h3 {
+            margin: 0 0 8px;
+            color: #7e22ce;
+        }
+
+        .fact-card p {
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .formula {
+            display: block;
+            margin-top: 10px;
+            color: #0f172a;
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .lesson-section {
+            margin-top: 20px;
+            padding: 22px;
+            background: #f8fafc;
+            border-radius: 18px;
+        }
+
+        .lesson-section h2 {
+            margin: 0 0 10px;
+            color: #7e22ce;
+        }
+
+        .lesson-section p {
+            margin: 0;
+            font-size: 16px;
+            line-height: 1.65;
+        }
+
+        .examples {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .example-chip {
+            padding: 9px 13px;
+            background: #f3e8ff;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        .challenge {
+            margin-top: 26px;
+            padding: 24px;
+            background:
+                linear-gradient(
+                    135deg,
+                    #ede9fe,
+                    #f3e8ff
+                );
+            border-radius: 20px;
+        }
+
+        .challenge h2 {
+            margin-top: 0;
+        }
+
+        .challenge-question {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid #d8b4fe;
+        }
+
+        .challenge-question:first-of-type {
+            margin-top: 0;
+            padding-top: 0;
+            border-top: none;
+        }
+
+        .answer-button {
+            width: 100%;
+            margin-top: 10px;
+            padding: 13px;
+            border: 2px solid #e9d5ff;
+            border-radius: 14px;
+            background: white;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .answer-button.correct {
+            color: #166534;
+            background: #dcfce7;
+            border-color: #22c55e;
+        }
+
+        .answer-button.incorrect {
+            color: #991b1b;
+            background: #fee2e2;
+            border-color: #ef4444;
+        }
+
+        .feedback {
+            min-height: 24px;
+            margin-bottom: 0;
+            font-weight: 700;
+        }
+
+        .lesson-complete {
+            display: none;
+            margin-top: 24px;
+            padding: 22px;
+            text-align: center;
+            background: #dcfce7;
+            border: 2px solid #22c55e;
+            border-radius: 18px;
+        }
+
+        .lesson-complete.visible {
+            display: block;
+            animation: completePop 0.4s ease;
+        }
+
+        @keyframes completePop {
+            from {
+                opacity: 0;
+                transform: scale(0.92);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .continue-button {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 12px 18px;
+            color: white;
+            background: #9333ea;
+            border-radius: 14px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 12px;
+            }
+
+            .lesson-header h1 {
+                font-size: 30px;
+            }
+
+            .viewer-area {
+                height: 350px;
+            }
+
+            .facts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .height-label {
+                right: 10px;
+            }
+
+            .slant-label {
+                left: 10px;
+            }
+
+            .control-button {
+                flex: 1 1 145px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="lesson-page">
+
+        <a class="back-link" href="Grade56.html">
+            ← Back to Shapes
+        </a>
+
+        <article class="lesson-card">
+
+            <header class="lesson-header">
+
+                <h1>Explore the Square Pyramid</h1>
+
+                <p>
+                    Rotate the pyramid to see its edges and vertices!
+                </p>
+
+            </header>
+
+            <section class="viewer-area">
+
+                <div id="pyramidViewer"></div>
+
+                <span
+                    id="apexLabel"
+                    class="measurement-label apex-label"
+                >
+                    Apex
+                </span>
+
+                <span
+                    id="heightLabel"
+                    class="measurement-label height-label"
+                >
+                    Height: h
+                </span>
+
+                <span
+                    id="slantLabel"
+                    class="measurement-label slant-label"
+                >
+                    Slant Height: ℓ
+                </span>
+
+                <span
+                    id="baseLabel"
+                    class="measurement-label base-label"
+                >
+                    Square Base: b
+                </span>
+
+                <p class="viewer-hint">
+                    Drag to rotate • Pinch or scroll to zoom
+                </p>
+
+            </section>
+
+            <div class="controls">
+
+                <button
+                    id="spinButton"
+                    class="control-button"
+                    type="button"
+                >
+                    ▶️ Auto Spin
+                </button>
+
+                <button
+                    id="readButton"
+                    class="control-button secondary"
+                    type="button"
+                >
+                    🔊 Read Lesson
+                </button>
+
+            </div>
+
+            <div class="lesson-content">
+
+                <section class="facts-grid">
+
+                    <div class="fact-card">
+
+                        <h3>Properties</h3>
+
+                        <p>
+                            A square pyramid has 5 faces,
+                            8 edges, and 5 vertices.
+                        </p>
+
+                    </div>
+
+                    <div class="fact-card">
+
+                        <h3>Surface Area</h3>
+
+                        <p>
+                            Surface area is the total space on the
+                            outside of the pyramid. Unfolding a pyramid gives us one square and four triangle faces. To calculate the surface area, you
+                            would add up the area of each of these shapes!
+                        </p>
+
+                    </div>
+
+                    <div class="fact-card">
+
+                        <h3>Volume</h3>
+
+                        <p>
+                            Volume tells us how much space is inside
+                            the pyramid.
+                        </p>
+
+                    </div>
+
+                </section>
+
+                <section class="lesson-section">
+
+                    <h2>What is a square pyramid?</h2>
+
+                    <p>
+                        A square pyramid is a three-dimensional
+                        shape with one square base and four
+                        triangular faces. The triangular faces meet
+                        at one point called the apex.
+                    </p>
+
+                </section>
+
+                <section class="lesson-section">
+
+                    <h2>Height and slant height</h2>
+
+                    <p>
+                        The height is the straight vertical distance
+                        from the center of the square base to the apex.
+                        The slant height is measured along the center
+                        of one triangular face from the base to the apex. The slant height is the height of one of its triangle faces, not the pyramid itself!
+                    </p>
+
+                </section>
+
+
+                <section class="lesson-section">
+
+                    <h2>Where do we see pyramids?</h2>
+
+                    <p>
+                        Pyramid-shaped structures are used in
+                        architecture and design. The most famous example are the Egyptian pyramids!
+                    </p>
+
+                </section>
+
+                <section class="challenge">
+
+                    <h2>Quick Challenge</h2>
+
+                    <div
+                        class="challenge-question"
+                        data-question="1"
+                    >
+
+                        <p>
+                            <strong>
+                                1. Which of these is the slant height?
+                            </strong>
+                        </p>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            The length from the center of its square base to its apex
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="true"
+                            type="button"
+                        >
+                            The height of one of its triange faces
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            The side length of its square base
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            The total surface area
+                        </button>
+
+                        <p
+                            class="feedback"
+                            aria-live="polite"
+                        ></p>
+
+                    </div>
+
+                    <div
+                        class="challenge-question"
+                        data-question="2"
+                    >
+
+                        <p>
+                            <strong>
+                                2. How many faces does a square pyramid have?
+                            </strong>
+                        </p>
+
+                        <button
+                            class="answer-button"
+                            data-correct="true"
+                            type="button"
+                        >
+                            5
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="true"
+                            type="button"
+                        >
+                            6
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            4
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            3
+                        </button>
+
+                        <p
+                            class="feedback"
+                            aria-live="polite"
+                        ></p>
+
+                    </div>
+
+                    <div
+                        class="challenge-question"
+                        data-question="3"
+                    >
+
+                        <p>
+                            <strong>
+                                3. Why is it called a square pyramid?
+                            </strong>
+                        </p>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                           It is named after its four faces that meet at a point
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="true"
+                            type="button"
+                        >
+                            It is named after its base
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            There is no reason
+                        </button>
+
+
+                        <p
+                            class="feedback"
+                            aria-live="polite"
+                        ></p>
+
+                    </div>
+
+                </section>
+
+                <section
+                    id="lessonComplete"
+                    class="lesson-complete"
+                >
+
+                    <h2>🏆 Excellent work!</h2>
+
+                    <p>
+                        You completed the Pyramid Lesson.
+                    </p>
+
+                    <a
+                        class="continue-button"
+                        href="Grade56.html"
+                    >
+                        Continue
+                    </a>
+
+                </section>
+
+            </div>
+
+        </article>
+
+    </main>
+
+    <script type="module">
+
+        import * as THREE from 'three';
+
+        import {
+            OrbitControls
+        } from 'three/addons/controls/OrbitControls.js';
+
+        const viewer =
+            document.getElementById('pyramidViewer');
+
+        const scene =
+            new THREE.Scene();
+
+        const camera =
+            new THREE.PerspectiveCamera(
+                45,
+                viewer.clientWidth / viewer.clientHeight,
+                0.1,
+                100
+            );
+
+        camera.position.set(3.4, 2.7, 5);
+
+        const renderer =
+            new THREE.WebGLRenderer({
+                antialias: true,
+                alpha: true
+            });
+
+        renderer.setPixelRatio(
+            Math.min(window.devicePixelRatio, 2)
+        );
+
+        renderer.setSize(
+            viewer.clientWidth,
+            viewer.clientHeight
+        );
+
+        viewer.appendChild(
+            renderer.domElement
+        );
+
+        const controls =
+            new OrbitControls(
+                camera,
+                renderer.domElement
+            );
+
+        controls.enableDamping = true;
+        controls.enablePan = false;
+        controls.minDistance = 3;
+        controls.maxDistance = 7;
+
+        const pyramidGeometry =
+            new THREE.ConeGeometry(
+                1.45,
+                2.8,
+                4
+            );
+
+        const pyramidMaterial =
+            new THREE.MeshStandardMaterial({
+                color: 0x9333ea,
+                roughness: 0.34,
+                metalness: 0.06
+            });
+
+        const pyramid =
+            new THREE.Mesh(
+                pyramidGeometry,
+                pyramidMaterial
+            );
+
+        pyramid.rotation.y =
+            Math.PI / 4;
+
+        scene.add(pyramid);
+
+        const edgeGeometry =
+            new THREE.EdgesGeometry(
+                pyramidGeometry
+            );
+
+        const edgeMaterial =
+            new THREE.LineBasicMaterial({
+                color: 0x581c87
+            });
+
+        const pyramidEdges =
+            new THREE.LineSegments(
+                edgeGeometry,
+                edgeMaterial
+            );
+
+        pyramid.add(pyramidEdges);
+
+        const floorGeometry =
+            new THREE.CircleGeometry(
+                1.9,
+                48
+            );
+
+        const floorMaterial =
+            new THREE.MeshBasicMaterial({
+                color: 0xe9d5ff,
+                transparent: true,
+                opacity: 0.4
+            });
+
+        const floor =
+            new THREE.Mesh(
+                floorGeometry,
+                floorMaterial
+            );
+
+        floor.rotation.x =
+            -Math.PI / 2;
+
+        floor.position.y =
+            -1.43;
+
+        scene.add(floor);
+
+        const ambientLight =
+            new THREE.AmbientLight(
+                0xffffff,
+                1.9
+            );
+
+        scene.add(ambientLight);
+
+        const mainLight =
+            new THREE.DirectionalLight(
+                0xffffff,
+                3
+            );
+
+        mainLight.position.set(
+            4,
+            5,
+            5
+        );
+
+        scene.add(mainLight);
+
+        const sideLight =
+            new THREE.DirectionalLight(
+                0xd8b4fe,
+                1.5
+            );
+
+        sideLight.position.set(
+            -4,
+            2,
+            3
+        );
+
+        scene.add(sideLight);
+
+        let autoSpin = false;
+
+
+        const spinButton =
+            document.getElementById(
+                'spinButton'
+            );
+
+        const readButton =
+            document.getElementById(
+                'readButton'
+            );
+
+        const lessonComplete =
+            document.getElementById(
+                'lessonComplete'
+            );
+
+        const labels = [
+            document.getElementById('apexLabel'),
+            document.getElementById('heightLabel'),
+            document.getElementById('slantLabel'),
+            document.getElementById('baseLabel')
+        ];
+
+
+        spinButton.addEventListener(
+            'click',
+            () => {
+                autoSpin = !autoSpin;
+
+                spinButton.textContent =
+                    autoSpin
+                        ? '⏸️ Stop Spin'
+                        : '▶️ Auto Spin';
+            }
+        );
+
+readButton.addEventListener(
+    'click',
+    () => {
+                if (window.speechSynthesis.speaking) {
+
+            window.speechSynthesis.cancel();
+
+            readButton.textContent =
+                '🔊 Read Lesson';
+
+            readButton.classList.remove(
+                'reading'
+            );
+
+            return;
+        }
+
+        const lessonText =
+            "Properties: A square pyramid has 5 faces, 8 edges, and 5 vertices. Surface Area: Surface area is the total space on the outside of the pyramid. Unfolding a pyramid gives us one square and four triangle faces. To calculate the surface area, you would add up the area of each of these shapes! Volume: Volume tells us how much space is inside the pyramid. What is a square pyramid? A square pyramid is a three-dimensional shape with one square base and four triangular faces. The triangular faces meet at one point called the apex. Height and slant height: The height is the straight vertical distance from the center of the square base to the apex. The slant height is measured along the center of one triangular face from the base to the apex. The slant height is the height of one of its triangle faces, not the pyramid itself! Where do we see pyramids? Pyramid-shaped structures are used in architecture and design. The most famous example are the Egyptian pyramids!";
+
+        const speech =
+            new SpeechSynthesisUtterance(
+                lessonText
+            );
+
+        speech.lang = 'en-US';
+        speech.rate = 0.65;
+        speech.pitch = 1;
+
+        speech.onstart = () => {
+            readButton.textContent =
+                '🔈 Reading...';
+
+            readButton.classList.add(
+                'reading'
+            );
+        };
+
+        const stopReadingAnimation = () => {
+            readButton.textContent =
+                '🔊 Read Lesson';
+
+            readButton.classList.remove(
+                'reading'
+            );
+        };
+
+        speech.onend =
+            stopReadingAnimation;
+
+        speech.onerror =
+            stopReadingAnimation;
+
+        window.speechSynthesis.speak(
+            speech
+        );
+    }
+);
+
+        const completedQuestions =
+            new Set();
+
+        document
+            .querySelectorAll(
+                '.challenge-question'
+            )
+            .forEach(questionBlock => {
+                const questionNumber =
+                    questionBlock.dataset.question;
+
+                const feedback =
+                    questionBlock.querySelector(
+                        '.feedback'
+                    );
+
+                questionBlock
+                    .querySelectorAll(
+                        '.answer-button'
+                    )
+                    .forEach(button => {
+                        button.addEventListener(
+                            'click',
+                            () => {
+                                const isCorrect =
+                                    button.dataset.correct ===
+                                    'true';
+
+                                questionBlock
+                                    .querySelectorAll(
+                                        '.answer-button'
+                                    )
+                                    .forEach(answer => {
+                                        answer.classList.remove(
+                                            'correct',
+                                            'incorrect'
+                                        );
+                                    });
+
+                                button.classList.add(
+                                    isCorrect
+                                        ? 'correct'
+                                        : 'incorrect'
+                                );
+
+                                if (isCorrect) {
+                                    feedback.textContent =
+                                        '✅ Correct!';
+
+                                    completedQuestions.add(
+                                        questionNumber
+                                    );
+                                } else {
+                                    feedback.textContent =
+                                        '❌ Try again.';
+                                }
+
+                                if (
+                                    completedQuestions.size === 3
+                                ) {
+                                    lessonComplete.classList.add(
+                                        'visible'
+                                    );
+
+                                    localStorage.setItem(
+                                        'grade56_pyramidLessonCompleted',
+                                        'true'
+                                    );
+                                }
+                            }
+                        );
+                    });
+            });
+
+        function resizeViewer() {
+            const width =
+                viewer.clientWidth;
+
+            const height =
+                viewer.clientHeight;
+
+            camera.aspect =
+                width / height;
+
+            camera.updateProjectionMatrix();
+
+            renderer.setSize(
+                width,
+                height
+            );
+        }
+
+        window.addEventListener(
+            'resize',
+            resizeViewer
+        );
+
+        function animate() {
+            requestAnimationFrame(
+                animate
+            );
+
+            if (autoSpin) {
+                pyramid.rotation.y += 0.012;
+            }
+
+            controls.update();
+
+            renderer.render(
+                scene,
+                camera
+            );
+        }
+
+        animate();
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Volume Matcher</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Kalam:wght@400;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+  <script src="https://raw.githack.com/AR-js-org/AR.js/3.4.7/aframe/build/aframe-ar.js"></script>
+  <link rel="stylesheet" href="Volumematcher.css">
+</head>
+<body>
+  <div id="vm-ar-container"></div>
+
+  <div class="vm-scene-wrapper" id="vm-scene-wrapper">
+    <canvas id="vm-canvas"></canvas>
+  </div>
+
+  <div class="vm-ui-overlay" id="vm-ui-overlay">
+    <div class="vm-target-badge" id="vm-target-badge">
+      <span class="vm-target-label">Target Volume</span>
+      <span class="vm-target-value" id="vm-target-volume">0</span>
+    </div>
+
+<div class="vm-your-badge" id="vm-your-badge">
+  <span class="vm-your-label">Your Volume</span>
+  <span class="vm-your-value" id="vm-current-volume">0</span>
+</div>
+
+<div id="zoomControls">
+  <button id="zoomInButton" class="zoomButton" type="button">+</button>
+  <button id="zoomOutButton" class="zoomButton" type="button">−</button>
+  <button id="muteButton" class="zoomButton" type="button">
+    <span id="muteIcon"></span>
+  </button>
+</div>
+    <div class="vm-controls" id="vm-controls">
+      <div class="vm-control-row" data-dim="length">
+        <span class="vm-control-label">L</span>
+        <div class="vm-stepper">
+          <button class="vm-step-btn vm-step-down" type="button">−</button>
+          <span class="vm-control-value" id="vm-value-length">0</span>
+          <button class="vm-step-btn vm-step-up" type="button">+</button>
+        </div>
+      </div>
+      <div class="vm-control-row" data-dim="width">
+        <span class="vm-control-label">W</span>
+        <div class="vm-stepper">
+          <button class="vm-step-btn vm-step-down" type="button">−</button>
+          <span class="vm-control-value" id="vm-value-width">0</span>
+          <button class="vm-step-btn vm-step-up" type="button">+</button>
+        </div>
+      </div>
+      <div class="vm-control-row" data-dim="height">
+        <span class="vm-control-label">H</span>
+        <div class="vm-stepper">
+          <button class="vm-step-btn vm-step-down" type="button">−</button>
+          <span class="vm-control-value" id="vm-value-height">0</span>
+          <button class="vm-step-btn vm-step-up" type="button">+</button>
+        </div>
+      </div>
+    </div>
+  <div id="vm-win-overlay">
+    <div id="vm-win-backdrop"></div>
+    <div id="vm-correct-text">🎉 Correct!</div>
+    <div id="vm-win-actions">
+      <button id="vm-replay-btn" class="vm-match-btn vm-replay-btn" type="button">Play Again</button>
+<button id="vm-next-btn" class="vm-match-btn vm-next-btn" type="button">Back</button>    </div>
+  </div>
+
+  <script src="Volumematcher.js"></script>
+</body>
+</html>

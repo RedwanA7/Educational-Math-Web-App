@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Sphere Lesson - Grades 5–6</title>
+    <link rel="stylesheet" href="LessonStyle.css">
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 24px 16px;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: #0f172a;
+            background:
+                radial-gradient(
+                    circle at top left,
+                    rgba(255, 255, 255, 0.28),
+                    transparent 32%
+                ),
+                linear-gradient(
+                    135deg,
+                    #0f172a 0%,
+                    #1d4ed8 48%,
+                    #38bdf8 100%
+                );
+        }
+
+        .lesson-page {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 16px;
+            color: white;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .lesson-card {
+            overflow: hidden;
+            background: white;
+            border-radius: 26px;
+            box-shadow:
+                0 20px 55px rgba(15, 23, 42, 0.32);
+        }
+
+        .lesson-header {
+            padding: 30px 24px 22px;
+            text-align: center;
+            background:
+                linear-gradient(
+                    135deg,
+                    #bfdbfe,
+                    #60a5fa
+                );
+        }
+
+        .lesson-header h1 {
+            margin: 0;
+            font-size: 36px;
+        }
+
+        .lesson-header p {
+            max-width: 650px;
+            margin: 10px auto 0;
+            font-size: 17px;
+            line-height: 1.55;
+        }
+
+        .viewer-area {
+            position: relative;
+            width: 100%;
+            height: 430px;
+            background:
+                linear-gradient(
+                    180deg,
+                    #eff6ff,
+                    #dbeafe
+                );
+        }
+
+        #sphereViewer {
+            width: 100%;
+            height: 100%;
+        }
+
+        .viewer-hint {
+            position: absolute;
+            left: 50%;
+            bottom: 14px;
+            transform: translateX(-50%);
+            margin: 0;
+            padding: 8px 14px;
+            color: white;
+            background: rgba(15, 23, 42, 0.72);
+            border-radius: 999px;
+            font-size: 14px;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .measurement-label {
+            position: absolute;
+            display: none;
+            padding: 8px 12px;
+            background: white;
+            border: 2px solid #2563eb;
+            border-radius: 12px;
+            color: #1d4ed8;
+            font-weight: 700;
+            box-shadow:
+                0 5px 14px rgba(15, 23, 42, 0.18);
+            pointer-events: none;
+        }
+
+        .measurement-label.visible {
+            display: block;
+            animation: labelPop 0.3s ease;
+        }
+
+        .radius-label {
+            top: 42%;
+            left: 52%;
+        }
+
+        .diameter-label {
+            top: 58%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .surface-label {
+            top: 30%;
+            right: 30px;
+        }
+
+        @keyframes labelPop {
+            from {
+                opacity: 0;
+                transform: scale(0.85);
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            padding: 20px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .control-button {
+            min-height: 48px;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 14px;
+            color: white;
+            background: #2563eb;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #1e40af;
+            transition:
+                transform 0.15s ease,
+                box-shadow 0.15s ease;
+        }
+
+        .control-button.secondary {
+            color: #78350f;
+            background: #fbbf24;
+            box-shadow: 0 5px 0 #d97706;
+        }
+
+        .control-button:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #1e40af;
+        }
+
+        .control-button.reading {
+            animation: readPulse 0.85s ease-in-out infinite;
+        }
+
+        @keyframes readPulse {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.06);
+            }
+        }
+
+        .lesson-content {
+            padding: 28px 24px 32px;
+        }
+
+        .facts-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .fact-card {
+            padding: 20px;
+            background: #eff6ff;
+            border: 2px solid #dbeafe;
+            border-radius: 18px;
+            text-align: center;
+        }
+
+        .fact-card h3 {
+            margin: 0 0 8px;
+            color: #1d4ed8;
+        }
+
+        .fact-card p {
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .formula {
+            display: block;
+            margin-top: 10px;
+            color: #0f172a;
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .lesson-section {
+            margin-top: 20px;
+            padding: 22px;
+            background: #f8fafc;
+            border-radius: 18px;
+        }
+
+        .lesson-section h2 {
+            margin: 0 0 10px;
+            color: #1d4ed8;
+        }
+
+        .lesson-section p {
+            margin: 0;
+            font-size: 16px;
+            line-height: 1.65;
+        }
+
+        .examples {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .example-chip {
+            padding: 9px 13px;
+            background: #dbeafe;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        .challenge {
+            margin-top: 26px;
+            padding: 24px;
+            background:
+                linear-gradient(
+                    135deg,
+                    #ede9fe,
+                    #dbeafe
+                );
+            border-radius: 20px;
+        }
+
+        .challenge h2 {
+            margin-top: 0;
+        }
+
+        .challenge-question {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid #c7d2fe;
+        }
+
+        .challenge-question:first-of-type {
+            margin-top: 0;
+            padding-top: 0;
+            border-top: none;
+        }
+
+        .answer-button {
+            width: 100%;
+            margin-top: 10px;
+            padding: 13px;
+            border: 2px solid #c7d2fe;
+            border-radius: 14px;
+            background: white;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .answer-button.correct {
+            color: #166534;
+            background: #dcfce7;
+            border-color: #22c55e;
+        }
+
+        .answer-button.incorrect {
+            color: #991b1b;
+            background: #fee2e2;
+            border-color: #ef4444;
+        }
+
+        .feedback {
+            min-height: 24px;
+            margin-bottom: 0;
+            font-weight: 700;
+        }
+
+        .lesson-complete {
+            display: none;
+            margin-top: 24px;
+            padding: 22px;
+            text-align: center;
+            background: #dcfce7;
+            border: 2px solid #22c55e;
+            border-radius: 18px;
+        }
+
+        .lesson-complete.visible {
+            display: block;
+            animation: completePop 0.4s ease;
+        }
+
+        @keyframes completePop {
+            from {
+                opacity: 0;
+                transform: scale(0.92);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .continue-button {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 12px 18px;
+            color: white;
+            background: #2563eb;
+            border-radius: 14px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 12px;
+            }
+
+            .lesson-header h1 {
+                font-size: 30px;
+            }
+
+            .viewer-area {
+                height: 350px;
+            }
+
+            .facts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .surface-label {
+                right: 10px;
+            }
+
+            .control-button {
+                flex: 1 1 145px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="lesson-page">
+        <a class="back-link" href="Grade56.html">
+            ← Back to Shapes
+        </a>
+
+        <article class="lesson-card">
+            <header class="lesson-header">
+                <h1>Explore the Sphere</h1>
+
+                <p>
+                    Rotate the sphere and learn how mathematicians
+                    describe its radius, diameter, surface area,
+                    and volume.
+                </p>
+            </header>
+
+            <section class="viewer-area">
+                <div id="sphereViewer"></div>
+
+                <span
+                    id="radiusLabel"
+                    class="measurement-label radius-label"
+                >
+                    Radius
+                </span>
+
+                <span
+                    id="diameterLabel"
+                    class="measurement-label diameter-label"
+                >
+                    Diameter
+                </span>
+
+                <span
+                    id="surfaceLabel"
+                    class="measurement-label surface-label"
+                >
+                    Curved Surface
+                </span>
+
+                <p class="viewer-hint">
+                    Drag to rotate • Pinch or scroll to zoom
+                </p>
+            </section>
+
+            <div class="controls">
+
+                <button
+                    id="readButton"
+                    class="control-button secondary"
+                    type="button"
+                >
+                    🔊 Read Lesson
+                </button>
+            </div>
+
+            <div class="lesson-content">
+                <section class="facts-grid">
+                    <div class="fact-card">
+                        <h3>Radius</h3>
+
+                        <p>
+                            The distance from the center of the
+                            sphere to any point on its surface.
+                        </p>
+                    </div>
+
+                    <div class="fact-card">
+                        <h3>Diameter</h3>
+
+                        <p>
+                            The distance across the sphere through
+                            its center. The diameter is twice the radius.
+                        </p>
+                    </div>
+
+                    <div class="fact-card">
+                        <h3>Surface Area</h3>
+
+                        <p>
+                            Surface area is the total amount of space
+                            covering the outside of the sphere.
+                        </p>
+                    </div>
+
+                    <div class="fact-card">
+                        <h3>Volume</h3>
+
+                        <p>
+                            Volume is how much space the sphere fills.
+                        </p>
+                    </div>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>What is a sphere?</h2>
+
+                    <p>
+                        A sphere is a perfectly round
+                        three-dimensional object. Every point on
+                        its surface is the same distance from its
+                        center. A sphere has one curved face, no
+                        edges, and no vertices.
+                    </p>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Radius and diameter</h2>
+
+                    <p>
+                        The radius goes from the center of the
+                        sphere to its surface. The diameter goes
+                        all the way across the sphere through the
+                        center. The diameter is always twice the
+                        radius.
+                    </p>
+                </section>
+
+                <section class="lesson-section">
+                    <h2>Where are spheres used?</h2>
+
+                    <p>
+                        Spherical shapes appear in sports,
+                        science, engineering, and space. Knowing how spheres work is important in all areas of life!
+                    </p>
+
+                </section>
+
+                <section class="challenge">
+                    <h2>Quick Challenge</h2>
+
+                    <div
+                        class="challenge-question"
+                        data-question="1"
+                    >
+                        <p>
+                            <strong>
+                                1. How many faces does a sphere have?
+                            </strong>
+                        </p>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            0 curved or flat faces
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            1 flat face
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="true"
+                            type="button"
+                        >
+                            1 curved face
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            1 flat face and 1 curved face
+                        </button>
+
+                        <p
+                            class="feedback"
+                            aria-live="polite"
+                        ></p>
+                    </div>
+
+                    <div
+                        class="challenge-question"
+                        data-question="2"
+                    >
+                        <p>
+                            <strong>
+                                2. How many vertices does a sphere have?
+                            </strong>
+                        </p>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            1
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            4
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="true"
+                            type="button"
+                        >
+                            0
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            8
+                        </button>
+
+                        <p
+                            class="feedback"
+                            aria-live="polite"
+                        ></p>
+                    </div>
+
+                    <div
+                        class="challenge-question"
+                        data-question="3"
+                    >
+                        <p>
+                            <strong>
+                                3. What is the relationship between diameter and radius?
+                            </strong>
+                        </p>
+
+                        <button
+                            class="answer-button"
+                            data-correct="true"
+                            type="button"
+                        >
+                            The diameter is double the radius
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            The diameter is half the radius
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            The diameter is three times the radius
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            The diameter equals the radius
+                        </button>
+
+                        <p
+                            class="feedback"
+                            aria-live="polite"
+                        ></p>
+                    </div>
+                </section>
+
+                <section
+                    id="lessonComplete"
+                    class="lesson-complete"
+                >
+                    <h2>🏆 Excellent work!</h2>
+
+                    <p>
+                        You completed the sphere lesson!
+                    </p>
+
+                    <a
+                        class="continue-button"
+                        href="Grade56.html"
+                    >
+                        Continue
+                    </a>
+                </section>
+            </div>
+        </article>
+    </main>
+
+    <script type="module">
+        import * as THREE from 'three';
+
+        import {
+            OrbitControls
+        } from 'three/addons/controls/OrbitControls.js';
+
+        const viewer =
+            document.getElementById('sphereViewer');
+
+        const scene = new THREE.Scene();
+
+        const camera =
+            new THREE.PerspectiveCamera(
+                45,
+                viewer.clientWidth / viewer.clientHeight,
+                0.1,
+                100
+            );
+
+        camera.position.set(0, 0.6, 5);
+
+        const renderer =
+            new THREE.WebGLRenderer({
+                antialias: true,
+                alpha: true
+            });
+
+        renderer.setPixelRatio(
+            Math.min(window.devicePixelRatio, 2)
+        );
+
+        renderer.setSize(
+            viewer.clientWidth,
+            viewer.clientHeight
+        );
+
+        viewer.appendChild(renderer.domElement);
+
+        const controls =
+            new OrbitControls(
+                camera,
+                renderer.domElement
+            );
+
+        controls.enableDamping = true;
+        controls.enablePan = false;
+        controls.minDistance = 3;
+        controls.maxDistance = 7;
+
+        const sphereGeometry =
+            new THREE.SphereGeometry(
+                1.4,
+                64,
+                64
+            );
+
+        const sphereMaterial =
+            new THREE.MeshStandardMaterial({
+                color: 0x2563eb,
+                roughness: 0.34,
+                metalness: 0.06
+            });
+
+        const sphere =
+            new THREE.Mesh(
+                sphereGeometry,
+                sphereMaterial
+            );
+
+        scene.add(sphere);
+
+        const floorGeometry =
+            new THREE.CircleGeometry(
+                1.8,
+                48
+            );
+
+        const floorMaterial =
+            new THREE.MeshBasicMaterial({
+                color: 0xbfdbfe,
+                transparent: true,
+                opacity: 0.4
+            });
+
+        const floor =
+            new THREE.Mesh(
+                floorGeometry,
+                floorMaterial
+            );
+
+        floor.rotation.x = -Math.PI / 2;
+        floor.position.y = -1.48;
+
+        scene.add(floor);
+
+        const ambientLight =
+            new THREE.AmbientLight(
+                0xffffff,
+                1.9
+            );
+
+        scene.add(ambientLight);
+
+        const mainLight =
+            new THREE.DirectionalLight(
+                0xffffff,
+                3
+            );
+
+        mainLight.position.set(4, 5, 5);
+        scene.add(mainLight);
+
+        const sideLight =
+            new THREE.DirectionalLight(
+                0x60a5fa,
+                1.5
+            );
+
+        sideLight.position.set(-4, 2, 3);
+        scene.add(sideLight);
+
+        let autoSpin = false;
+        const readButton =
+            document.getElementById('readButton');
+
+        const lessonComplete =
+            document.getElementById(
+                'lessonComplete'
+            );
+
+        const labels = [
+            document.getElementById('radiusLabel'),
+            document.getElementById('diameterLabel'),
+            document.getElementById('surfaceLabel')
+        ];
+
+
+readButton.addEventListener(
+    'click',
+    () => {
+                if (window.speechSynthesis.speaking) {
+
+            window.speechSynthesis.cancel();
+
+            readButton.textContent =
+                '🔊 Read Lesson';
+
+            readButton.classList.remove(
+                'reading'
+            );
+
+            return;
+        }
+
+
+const lessonText = 
+    "Radius: The distance from the center of the sphere to any point on its surface. Diameter: The distance across the sphere through its center. The diameter is twice the radius. Surface Area: Surface area is the total amount of space covering the outside of the sphere. Volume: Volume is how much space the sphere fills. What is a sphere? A sphere is a perfectly round three-dimensional object. Every point on its surface is the same distance from its center. A sphere has one curved face, no edges, and no vertices. Radius and diameter: The radius goes from the center of the sphere to its surface. The diameter goes all the way across the sphere through the center. The diameter is always twice the radius. Where are spheres used? Spherical shapes appear in sports, science, engineering, and space. Knowing how spheres work is important in all areas of life!";
+        const speech =
+            new SpeechSynthesisUtterance(
+                lessonText
+            );
+
+        speech.lang = 'en-US';
+        speech.rate = 0.65;
+        speech.pitch = 1;
+
+        speech.onstart = () => {
+            readButton.textContent =
+                '🔈 Reading...';
+
+            readButton.classList.add(
+                'reading'
+            );
+        };
+
+        const stopReadingAnimation = () => {
+            readButton.textContent =
+                '🔊 Read Lesson';
+
+            readButton.classList.remove(
+                'reading'
+            );
+        };
+
+        speech.onend =
+            stopReadingAnimation;
+
+        speech.onerror =
+            stopReadingAnimation;
+
+        window.speechSynthesis.speak(
+            speech
+        );
+    }
+);
+
+        const completedQuestions =
+            new Set();
+
+        document
+            .querySelectorAll('.challenge-question')
+            .forEach(questionBlock => {
+                const questionNumber =
+                    questionBlock.dataset.question;
+
+                const feedback =
+                    questionBlock.querySelector(
+                        '.feedback'
+                    );
+
+                questionBlock
+                    .querySelectorAll(
+                        '.answer-button'
+                    )
+                    .forEach(button => {
+                        button.addEventListener(
+                            'click',
+                            () => {
+                                const isCorrect =
+                                    button.dataset.correct ===
+                                    'true';
+
+                                questionBlock
+                                    .querySelectorAll(
+                                        '.answer-button'
+                                    )
+                                    .forEach(answer => {
+                                        answer.classList.remove(
+                                            'correct',
+                                            'incorrect'
+                                        );
+                                    });
+
+                                button.classList.add(
+                                    isCorrect
+                                        ? 'correct'
+                                        : 'incorrect'
+                                );
+
+                                if (isCorrect) {
+                                    feedback.textContent =
+                                        '✅ Correct!';
+
+                                    completedQuestions.add(
+                                        questionNumber
+                                    );
+                                } else {
+                                    feedback.textContent =
+                                        '❌ Try again.';
+                                }
+
+                                if (
+                                    completedQuestions.size === 3
+                                ) {
+                                    lessonComplete.classList.add(
+                                        'visible'
+                                    );
+
+                                    localStorage.setItem(
+                                        'grade56_sphereLessonCompleted',
+                                        'true'
+                                    );
+                                }
+                            }
+                        );
+                    });
+            });
+
+        function resizeViewer() {
+            const width =
+                viewer.clientWidth;
+
+            const height =
+                viewer.clientHeight;
+
+            camera.aspect =
+                width / height;
+
+            camera.updateProjectionMatrix();
+
+            renderer.setSize(
+                width,
+                height
+            );
+        }
+
+        window.addEventListener(
+            'resize',
+            resizeViewer
+        );
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            if (autoSpin) {
+                sphere.rotation.y += 0.012;
+            }
+
+            controls.update();
+
+            renderer.render(
+                scene,
+                camera
+            );
+        }
+
+        animate();
+    </script>
+</body>
+</html>

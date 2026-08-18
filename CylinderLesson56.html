@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Cylinder Lesson - Grades 5–6</title>
+    <link rel="stylesheet" href="LessonStyle.css">
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 24px 16px;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: #0f172a;
+            background:
+                radial-gradient(
+                    circle at top left,
+                    rgba(255, 255, 255, 0.28),
+                    transparent 32%
+                ),
+                linear-gradient(
+                    135deg,
+                    #0f172a 0%,
+                    #c2410c 48%,
+                    #fb923c 100%
+                );
+        }
+
+        .lesson-page {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 16px;
+            color: white;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .lesson-card {
+            overflow: hidden;
+            background: white;
+            border-radius: 26px;
+            box-shadow:
+                0 20px 55px rgba(15, 23, 42, 0.32);
+        }
+
+        .lesson-header {
+            padding: 30px 24px 22px;
+            text-align: center;
+            background:
+                linear-gradient(
+                    135deg,
+                    #ffedd5,
+                    #fb923c
+                );
+        }
+
+        .lesson-header h1 {
+            margin: 0;
+            font-size: 36px;
+        }
+
+        .lesson-header p {
+            max-width: 650px;
+            margin: 10px auto 0;
+            font-size: 17px;
+            line-height: 1.55;
+        }
+
+        .viewer-area {
+            position: relative;
+            width: 100%;
+            height: 430px;
+            background:
+                linear-gradient(
+                    180deg,
+                    #fff7ed,
+                    #ffedd5
+                );
+        }
+
+        #cylinderViewer {
+            width: 100%;
+            height: 100%;
+        }
+
+        .viewer-hint {
+            position: absolute;
+            left: 50%;
+            bottom: 14px;
+            transform: translateX(-50%);
+            margin: 0;
+            padding: 8px 14px;
+            color: white;
+            background: rgba(15, 23, 42, 0.72);
+            border-radius: 999px;
+            font-size: 14px;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .measurement-label {
+            position: absolute;
+            display: none;
+            padding: 8px 12px;
+            background: white;
+            border: 2px solid #ea580c;
+            border-radius: 12px;
+            color: #9a3412;
+            font-weight: 700;
+            box-shadow:
+                0 5px 14px rgba(15, 23, 42, 0.18);
+            pointer-events: none;
+        }
+
+        .measurement-label.visible {
+            display: block;
+            animation: labelPop 0.3s ease;
+        }
+
+        .radius-label {
+            top: 25%;
+            left: 52%;
+        }
+
+        .height-label {
+            top: 47%;
+            right: 24px;
+        }
+
+        .base-label {
+            bottom: 56px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        @keyframes labelPop {
+            from {
+                opacity: 0;
+                transform: scale(0.85);
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            padding: 20px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .control-button {
+            min-height: 48px;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 14px;
+            color: white;
+            background: #f97316;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #c2410c;
+            transition:
+                transform 0.15s ease,
+                box-shadow 0.15s ease;
+        }
+
+        .control-button.secondary {
+            color: #78350f;
+            background: #fbbf24;
+            box-shadow: 0 5px 0 #d97706;
+        }
+
+        .control-button:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #c2410c;
+        }
+
+        .control-button.reading {
+            animation: readPulse 0.85s ease-in-out infinite;
+        }
+
+        @keyframes readPulse {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.06);
+            }
+        }
+
+        .lesson-content {
+            padding: 28px 24px 32px;
+        }
+
+        .facts-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .fact-card {
+            padding: 20px;
+            background: #fff7ed;
+            border: 2px solid #fed7aa;
+            border-radius: 18px;
+            text-align: center;
+        }
+
+        .fact-card h3 {
+            margin: 0 0 8px;
+            color: #c2410c;
+        }
+
+        .fact-card p {
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .formula {
+            display: block;
+            margin-top: 10px;
+            color: #0f172a;
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .lesson-section {
+            margin-top: 20px;
+            padding: 22px;
+            background: #f8fafc;
+            border-radius: 18px;
+        }
+
+        .lesson-section h2 {
+            margin: 0 0 10px;
+            color: #c2410c;
+        }
+
+        .lesson-section p {
+            margin: 0;
+            font-size: 16px;
+            line-height: 1.65;
+        }
+
+        .examples {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .example-chip {
+            padding: 9px 13px;
+            background: #ffedd5;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        .challenge {
+            margin-top: 26px;
+            padding: 24px;
+            background:
+                linear-gradient(
+                    135deg,
+                    #fef3c7,
+                    #ffedd5
+                );
+            border-radius: 20px;
+        }
+
+        .challenge h2 {
+            margin-top: 0;
+        }
+
+        .challenge-question {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid #fed7aa;
+        }
+
+        .challenge-question:first-of-type {
+            margin-top: 0;
+            padding-top: 0;
+            border-top: none;
+        }
+
+        .answer-button {
+            width: 100%;
+            margin-top: 10px;
+            padding: 13px;
+            border: 2px solid #fed7aa;
+            border-radius: 14px;
+            background: white;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .answer-button.correct {
+            color: #166534;
+            background: #dcfce7;
+            border-color: #22c55e;
+        }
+
+        .answer-button.incorrect {
+            color: #991b1b;
+            background: #fee2e2;
+            border-color: #ef4444;
+        }
+
+        .feedback {
+            min-height: 24px;
+            margin-bottom: 0;
+            font-weight: 700;
+        }
+
+        .lesson-complete {
+            display: none;
+            margin-top: 24px;
+            padding: 22px;
+            text-align: center;
+            background: #dcfce7;
+            border: 2px solid #22c55e;
+            border-radius: 18px;
+        }
+
+        .lesson-complete.visible {
+            display: block;
+            animation: completePop 0.4s ease;
+        }
+
+        @keyframes completePop {
+            from {
+                opacity: 0;
+                transform: scale(0.92);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .continue-button {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 12px 18px;
+            color: white;
+            background: #f97316;
+            border-radius: 14px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 12px;
+            }
+
+            .lesson-header h1 {
+                font-size: 30px;
+            }
+
+            .viewer-area {
+                height: 350px;
+            }
+
+            .facts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .height-label {
+                right: 10px;
+            }
+
+            .control-button {
+                flex: 1 1 145px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="lesson-page">
+
+        <a class="back-link" href="Grade56.html">
+            ← Back to Shapes
+        </a>
+
+        <article class="lesson-card">
+
+            <header class="lesson-header">
+                <h1>Explore the Cylinder</h1>
+
+                <p>
+                    Rotate the cylinder and learn how radius and height
+                    are used to calculate its surface area and volume.
+                </p>
+            </header>
+
+            <section class="viewer-area">
+
+                <div id="cylinderViewer"></div>
+
+                <p class="viewer-hint">
+                    Drag to rotate • Pinch or scroll to zoom
+                </p>
+
+            </section>
+
+            <div class="controls">
+
+
+                <button
+                    id="spinButton"
+                    class="control-button"
+                    type="button"
+                >
+                    ▶️ Auto Spin
+                </button>
+
+                <button
+                    id="readButton"
+                    class="control-button secondary"
+                    type="button"
+                >
+                    🔊 Read Lesson
+                </button>
+
+            </div>
+
+            <div class="lesson-content">
+
+                <section class="facts-grid">
+
+                    <div class="fact-card">
+                        <h3>Properties</h3>
+
+                        <p>
+                            A cylinder has two equal circular bases
+                            and one curved surface.
+                        </p>
+                    </div>
+
+                    <div class="fact-card">
+                        <h3>Measurements</h3>
+
+                        <p>
+                            The radius measures from the center of a
+                            circular base to its edge. The height measures
+                            the distance between the two bases.
+                        </p>
+                    </div>
+
+                    <div class="fact-card">
+                        <h3>Surface Area</h3>
+
+                        <p>
+                            Surface area is the total area covering
+                            the outside of the cylinder. If you unfolded a cylinder, you would see two circular bases
+                            and one rectangle. 
+                        </p>
+                    </div>
+
+                    <div class="fact-card">
+                        <h3>Volume</h3>
+
+                        <p>
+                            Volume tells us how much space is inside
+                            the cylinder.
+                        </p>
+                    </div>
+
+                </section>
+
+                <section class="lesson-section">
+
+                    <h2>What is a cylinder?</h2>
+
+                    <p>
+                        A cylinder is a three-dimensional shape with two
+                        equal and parallel circular bases. A curved surface
+                        connects the two bases. A cylinder has no vertices.
+                    </p>
+
+                </section>
+
+                <section class="lesson-section">
+
+                    <h2>How do we calculate volume?</h2>
+
+                    <p>
+                        The volume of a cylinder is equal to the area of its circular base multiplied by its height! 
+                        Imagine a cylinder has a base with an area of 2 units and a height of 5 units. Its volume would be 10 units!
+                    </p>
+
+                </section>
+
+                <section class="lesson-section">
+
+                    <h2>How do we calculate surface area?</h2>
+
+                    <p>
+                        You can calculate surface area by adding up the area of each of its faces. In future classes, you will see how to calculate the area of a circle!
+                    </p>
+
+                </section>
+
+                <section class="lesson-section">
+
+                    <h2>Where are cylinders used?</h2>
+
+                    <p>
+                        Cylinders are used everywhere in your day-to-day life! Soda cans are an example of a cylinder.
+                    </p>
+
+                    </div>
+
+                </section>
+
+                <section class="challenge">
+
+                    <h2>Quick Challenge</h2>
+
+                    <div
+                        class="challenge-question"
+                        data-question="1"
+                    >
+                        <p>
+                            <strong>
+                                1. What does the radius of a cylinder tell us?
+                            </strong>
+                        </p>
+
+                        <button
+                            class="answer-button"
+                            data-correct="true"
+                            type="button"
+                        >
+                            How wide its circular base is
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            How tall the cylinder is
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            How much space is inside the cylinder 
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            The area of the outside of the cylinder
+                        </button>
+
+                        <p
+                            class="feedback"
+                            aria-live="polite"
+                        ></p>
+                    </div>
+
+                    <div
+                        class="challenge-question"
+                        data-question="2"
+                    >
+                        <p>
+                            <strong>
+                                2. Which of the following is true of a cylinder?
+                            </strong>
+                        </p>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            A cylinder has one circular base and one curved surface.
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="true"
+                            type="button"
+                        >
+                            A cylinder has no corners
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            A cylinder has four faces
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            If you unfolded a cylinder, you would see two rectangles and one circle
+                        </button>
+
+                        <p
+                            class="feedback"
+                            aria-live="polite"
+                        ></p>
+                    </div>
+
+                    <div
+                        class="challenge-question"
+                        data-question="3"
+                    >
+                        <p>
+                            <strong>
+                                3. What happens to a cylinder's volume
+                                if its height doubles while the radius
+                                stays the same?
+                            </strong>
+                        </p>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            The volume stays the same
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            The volume becomes four times larger
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="true"
+                            type="button"
+                        >
+                            The volume doubles
+                        </button>
+
+                        <button
+                            class="answer-button"
+                            data-correct="false"
+                            type="button"
+                        >
+                            The volume is cut in half
+                        </button>
+
+                        <p
+                            class="feedback"
+                            aria-live="polite"
+                        ></p>
+                    </div>
+
+                </section>
+
+                <section
+                    id="lessonComplete"
+                    class="lesson-complete"
+                >
+                    <h2>🏆 Excellent work!</h2>
+
+                    <p>
+                        You completed the Cylinder Lesson!
+                    </p>
+
+                    <a
+                        class="continue-button"
+                        href="Grade56.html"
+                    >
+                        Continue
+                    </a>
+                </section>
+
+            </div>
+        </article>
+    </main>
+
+    <script type="module">
+
+        import * as THREE from 'three';
+
+        import {
+            OrbitControls
+        } from 'three/addons/controls/OrbitControls.js';
+
+        const viewer =
+            document.getElementById('cylinderViewer');
+
+        const scene =
+            new THREE.Scene();
+
+        const camera =
+            new THREE.PerspectiveCamera(
+                45,
+                viewer.clientWidth / viewer.clientHeight,
+                0.1,
+                100
+            );
+
+        camera.position.set(3.2, 2.3, 5);
+
+        const renderer =
+            new THREE.WebGLRenderer({
+                antialias: true,
+                alpha: true
+            });
+
+        renderer.setPixelRatio(
+            Math.min(window.devicePixelRatio, 2)
+        );
+
+        renderer.setSize(
+            viewer.clientWidth,
+            viewer.clientHeight
+        );
+
+        viewer.appendChild(
+            renderer.domElement
+        );
+
+        const controls =
+            new OrbitControls(
+                camera,
+                renderer.domElement
+            );
+
+        controls.enableDamping = true;
+        controls.enablePan = false;
+        controls.minDistance = 3;
+        controls.maxDistance = 7;
+
+        const cylinderGeometry =
+            new THREE.CylinderGeometry(
+                1.25,
+                1.25,
+                2.8,
+                64
+            );
+
+        const cylinderMaterial =
+            new THREE.MeshStandardMaterial({
+                color: 0xf97316,
+                roughness: 0.34,
+                metalness: 0.06
+            });
+
+        const cylinder =
+            new THREE.Mesh(
+                cylinderGeometry,
+                cylinderMaterial
+            );
+
+        cylinder.rotation.z = 0.05;
+
+        scene.add(cylinder);
+
+
+        const floorGeometry =
+            new THREE.CircleGeometry(
+                1.8,
+                48
+            );
+
+        const floorMaterial =
+            new THREE.MeshBasicMaterial({
+                color: 0xfed7aa,
+                transparent: true,
+                opacity: 0.4
+            });
+
+        const floor =
+            new THREE.Mesh(
+                floorGeometry,
+                floorMaterial
+            );
+
+        floor.rotation.x =
+            -Math.PI / 2;
+
+        floor.position.y =
+            -1.48;
+
+        scene.add(floor);
+
+        const ambientLight =
+            new THREE.AmbientLight(
+                0xffffff,
+                1.9
+            );
+
+        scene.add(ambientLight);
+
+        const mainLight =
+            new THREE.DirectionalLight(
+                0xffffff,
+                3
+            );
+
+        mainLight.position.set(
+            4,
+            5,
+            5
+        );
+
+        scene.add(mainLight);
+
+        const sideLight =
+            new THREE.DirectionalLight(
+                0xfdba74,
+                1.5
+            );
+
+        sideLight.position.set(
+            -4,
+            2,
+            3
+        );
+
+        scene.add(sideLight);
+
+        let autoSpin = false;
+
+
+        const spinButton =
+            document.getElementById(
+                'spinButton'
+            );
+
+        const readButton =
+            document.getElementById(
+                'readButton'
+            );
+
+        const lessonComplete =
+            document.getElementById(
+                'lessonComplete'
+            );
+
+        const labels = [
+            document.getElementById(
+                'radiusLabel'
+            ),
+
+            document.getElementById(
+                'heightLabel'
+            ),
+
+            document.getElementById(
+                'baseLabel'
+            )
+        ];
+
+        spinButton.addEventListener(
+            'click',
+            () => {
+                autoSpin = !autoSpin;
+
+                spinButton.textContent =
+                    autoSpin
+                        ? '⏸️ Stop Spin'
+                        : '▶️ Auto Spin';
+            }
+        );
+
+readButton.addEventListener(
+    'click',
+    () => {
+
+        // If already reading, stop it.
+        if (window.speechSynthesis.speaking) {
+            window.speechSynthesis.cancel();
+            readButton.textContent = '🔊 Read Lesson';
+            readButton.classList.remove('reading');
+            return;
+        }
+
+        const lessonText =
+"Properties: A cylinder has two equal circular bases and one curved surface. Measurements: The radius measures from the center of a circular base to its edge. The height measures the distance between the two bases. Surface Area: Surface area is the total area covering the outside of the cylinder. If you unfolded a cylinder, you would see two circular bases and one rectangle. Volume: Volume tells us how much space is inside the cylinder. What is a cylinder? A cylinder is a three-dimensional shape with two equal and parallel circular bases. A curved surface connects the two bases. A cylinder has no vertices. How do we calculate volume? The volume of a cylinder is equal to the area of its circular base multiplied by its height! Imagine a cylinder has a base with an area of 2 units and a height of 5 units. Its volume would be 10 units! How do we calculate surface area? You can calculate surface area by adding up the area of each of its faces. In future classes, you will see how to calculate the area of a circle! Where are cylinders used? Cylinders are used everywhere in your day-to-day life! Soda cans are an example of a cylinder.";
+
+        const speech =
+            new SpeechSynthesisUtterance(lessonText);
+
+        speech.lang = 'en-US';
+        speech.rate = 0.65;
+        speech.pitch = 1;
+
+        speech.onstart = () => {
+            readButton.textContent = '🔈 Stop Reading';
+            readButton.classList.add('reading');
+        };
+
+        speech.onend = () => {
+            readButton.textContent = '🔊 Read Lesson';
+            readButton.classList.remove('reading');
+        };
+
+        speech.onerror = () => {
+            readButton.textContent = '🔊 Read Lesson';
+            readButton.classList.remove('reading');
+        };
+
+        window.speechSynthesis.speak(speech);
+    }
+);
+        const completedQuestions =
+            new Set();
+
+        document
+            .querySelectorAll(
+                '.challenge-question'
+            )
+            .forEach(questionBlock => {
+                const questionNumber =
+                    questionBlock.dataset.question;
+
+                const feedback =
+                    questionBlock.querySelector(
+                        '.feedback'
+                    );
+
+                questionBlock
+                    .querySelectorAll(
+                        '.answer-button'
+                    )
+                    .forEach(button => {
+                        button.addEventListener(
+                            'click',
+                            () => {
+                                const isCorrect =
+                                    button.dataset.correct ===
+                                    'true';
+
+                                questionBlock
+                                    .querySelectorAll(
+                                        '.answer-button'
+                                    )
+                                    .forEach(answer => {
+                                        answer.classList.remove(
+                                            'correct',
+                                            'incorrect'
+                                        );
+                                    });
+
+                                button.classList.add(
+                                    isCorrect
+                                        ? 'correct'
+                                        : 'incorrect'
+                                );
+
+                                if (isCorrect) {
+                                    feedback.textContent =
+                                        '✅ Correct!';
+
+                                    completedQuestions.add(
+                                        questionNumber
+                                    );
+                                } else {
+                                    feedback.textContent =
+                                        '❌ Try again.';
+                                }
+
+                                if (
+                                    completedQuestions.size === 3
+                                ) {
+                                    lessonComplete.classList.add(
+                                        'visible'
+                                    );
+
+                                    localStorage.setItem(
+                                        'grade56_cylinderLessonCompleted',
+                                        'true'
+                                    );
+                                }
+                            }
+                        );
+                    });
+            });
+
+        function resizeViewer() {
+            const width =
+                viewer.clientWidth;
+
+            const height =
+                viewer.clientHeight;
+
+            camera.aspect =
+                width / height;
+
+            camera.updateProjectionMatrix();
+
+            renderer.setSize(
+                width,
+                height
+            );
+        }
+
+        window.addEventListener(
+            'resize',
+            resizeViewer
+        );
+
+        function animate() {
+            requestAnimationFrame(
+                animate
+            );
+
+            if (autoSpin) {
+                cylinder.rotation.y += 0.012;
+            }
+
+            controls.update();
+
+            renderer.render(
+                scene,
+                camera
+            );
+        }
+
+        animate();
+
+    </script>
+</body>
+</html>

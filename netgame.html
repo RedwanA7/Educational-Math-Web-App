@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <title>Shape Net Folding Game</title>
+
+    <link rel="stylesheet" href="netgame.css">
+</head>
+<body>
+    <div id="loading-cover"></div>
+<div id="game">
+    <div id="viewport"></div>
+    
+    <!-- Shape Selection Tabs -->
+    <div id="shapeToggle">
+        <button id="btnCube" class="shapeBtn active">Cube</button>
+        <button id="btnPyramid" class="shapeBtn">Pyramid</button>
+    </div>
+
+    <!-- Zoom Controls -->
+    <div id="zoomControls">
+        <button id="zoomInButton" class="zoomButton">+</button>
+        <button id="zoomOutButton" class="zoomButton">-</button>
+        <button id="muteButton" class="zoomButton">
+    <span id="muteIcon"></span>
+</button>
+    </div>
+    
+    <!-- Interactive Game Elements -->
+<button id="foldArrow" class="interactive-arrow">
+    <div class="arrow-image"></div>
+</button>
+    
+    <button id="resetButton" class="reset-button">
+        Unfold!
+    </button>
+</div>
+
+<script type="importmap">
+{
+    "imports": {
+        "three":"https://unpkg.com/three@0.179.1/build/three.module.js"
+    }
+}
+</script>
+
+<script type="module" src="netgame.js"></script>
+
+</body>
+</html>
